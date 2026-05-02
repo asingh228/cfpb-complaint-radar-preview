@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>CFPB Complaint Radar — Live Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --bg-2: #edf2f7;
+      --surface: #ffffff;
+      --surface-2: #f4f6fa;
+      --border: #d6dde8;
+      --border-strong: #b7c2d3;
+      --text: #111827;
+      --text-2: #4b5563;
+      --muted: #6b7280;
+      --accent: #0f62fe;
+      --accent-2: #0043ce;
+      --success: #24a148;
+      --shadow: 0 1px 0 rgba(17, 24, 39, 0.04), 0 10px 24px rgba(17, 24, 39, 0.04);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: 'IBM Plex Sans', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background:
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      min-height: 100vh;
+      letter-spacing: -0.01em;
+    }
+    a { color: inherit; }
+    .shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      position: relative;
+      z-index: 1;
+    }
+    .ambient {
+      position: fixed;
+      inset: auto auto 10% 8%;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 999px;
+      filter: blur(120px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient--blue { background: rgba(37, 99, 235, 0.12); }
+    .ambient--cyan {
+      right: 6%;
+      left: auto;
+      top: 8%;
+      background: rgba(14, 165, 233, 0.1);
+    }
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 8px 16px rgba(15, 98, 254, 0.14);
+      flex: 0 0 auto;
+    }
+    .brand-copy { min-width: 0; }
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .brand-copy h1,
+    .hero h2,
+    .panel h3 {
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .brand-copy h1 { font-size: 18px; }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn--ghost {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn--primary {
+      background: #0f172a;
+      color: white;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04), 0 6px 16px rgba(17, 24, 39, 0.06);
+    }
+    .hero {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 0.95fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .hero-copy {
+      padding: 28px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .hero-copy h2 {
+      font-size: clamp(40px, 4.5vw, 58px);
+      max-width: 12ch;
+    }
+    .hero-copy p {
+      margin: 0;
+      color: var(--text-2);
+      font-size: 17px;
+      line-height: 1.65;
+      max-width: 58ch;
+    }
+    .searchbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 12px 12px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      box-shadow: none;
+      width: min(100%, 760px);
+    }
+    .searchbar__badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: #e8eef7;
+      color: var(--muted);
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      flex: 0 0 auto;
+    }
+    .searchbar__text {
+      flex: 1;
+      color: #64748b;
+      font-size: 15px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .searchbar__go {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: var(--accent);
+      box-shadow: 0 6px 14px rgba(15, 98, 254, 0.16);
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .suggestion {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .hero-side {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 360px;
+      background: #ffffff;
+    }
+    .side-stack {
+      display: grid;
+      gap: 12px;
+    }
+    .mini-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+    }
+    .mini-metric {
+      font-size: 44px;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: -0.06em;
+      color: var(--text);
+    }
+    .mini-copy {
+      color: var(--text-2);
+      line-height: 1.55;
+      margin: 0;
+    }
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 0 6px rgba(36, 161, 72, 0.12);
+      flex: 0 0 auto;
+    }
+    .hero-card-footer {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-card-footer .pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .stats {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat {
+      padding: 18px;
+    }
+    .metric {
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-top: 10px;
+      color: var(--text);
+    }
+    .metric-label {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .metric-note {
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .panel {
+      padding: 22px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .panel-head h3 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .panel-subtitle {
+      margin: 0;
+      color: var(--text-2);
+      line-height: 1.55;
+      font-size: 14px;
+      max-width: 60ch;
+    }
+    .panel-kicker {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .signal-card {
+      padding: 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .signal-card h4 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .counts {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .counts li {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .counts li strong {
+      color: var(--text);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+    .alert-item,
+    .watchlist-item,
+    .export-item {
+      border-radius: 12px;
+      padding: 14px 15px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .alert-item__top,
+    .watchlist-item__top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .alert-item h4,
+    .watchlist-item h4,
+    .export-item .name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .alert-item p,
+    .watchlist-item p,
+    .export-item .desc {
+      margin: 4px 0 0;
+      color: var(--text-2);
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      color: #1d4ed8;
+      border: 1px solid rgba(37, 99, 235, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge--success {
+      background: rgba(22, 163, 74, 0.1);
+      color: #166534;
+      border-color: rgba(22, 163, 74, 0.14);
+    }
+    .export-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .section {
+      margin-top: 16px;
+    }
+    .complaint-list {
+      display: grid;
+      gap: 12px;
+    }
+    .complaint-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      box-shadow: none;
+    }
+    .complaint-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    }
+    .complaint-card__header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+    }
+    .complaint-kicker {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+    }
+    .complaint-card h4 {
+      margin: 6px 0 0;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+    }
+    .complaint-date {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+    .complaint-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .complaint-tags span {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .complaint-narrative {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .complaint-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0 0;
+    }
+    .complaint-meta dt {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 600;
+    }
+    .complaint-meta dd {
+      margin: 4px 0 0;
+      color: var(--text-2);
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .empty-state {
+      color: var(--muted);
+      margin: 0;
+    }
+    code {
+      background: #e8eef7;
+      border-radius: 8px;
+      padding: 2px 6px;
+    }
+    .section-title-row {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .section-title-row h3 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .section-title-row p {
+      margin: 6px 0 0;
+      color: var(--text-2);
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav a:hover,
+    .nav a:focus-visible,
+    .btn:hover,
+    .btn:focus-visible,
+    .searchbar__go:hover,
+    .searchbar__go:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+    }
+    @media (max-width: 1080px) {
+      .hero,
+      .section-grid,
+      .stats,
+      .triple-grid,
+      .export-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 760px) {
+      .shell { padding: 14px 12px 40px; }
+      .topbar { padding: 14px; border-radius: 12px; }
+      .hero-copy,
+      .hero-side,
+      .panel,
+      .stat {
+        padding: 18px;
+      }
+      .hero-copy h2 {
+        max-width: 100%;
+        font-size: 38px;
+      }
+      .stats,
+      .section-grid,
+      .triple-grid,
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar,
+      .panel-head,
+      .section-title-row,
+      .alert-item__top,
+      .watchlist-item__top,
+      .complaint-card__header,
+      .top-actions {
+        flex-direction: column;
+        align-items: start;
+      }
+      .topbar {
+        position: static;
+      }
+      .searchbar {
+        border-radius: 24px;
+        align-items: stretch;
+        flex-wrap: wrap;
+      }
+      .searchbar__text {
+        white-space: normal;
+      }
+      .searchbar__go {
+        width: 100%;
+        border-radius: 12px;
+      }
+      .complaint-meta {
+        grid-template-columns: 1fr;
+      }
+      .brand-copy h1 { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient--blue"></div>
+  <div class="ambient ambient--cyan"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div class="brand-copy">
+          <p class="eyebrow">Compliance console</p>
+          <h1>CFPB Complaint Radar — Live Preview</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn--ghost" href="#complaints">Open workspace</a>
+        <a class="btn btn--primary" href="#exports">Export report</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="card hero-copy">
+        <p class="eyebrow">B2B risk intelligence · CFPB public data</p>
+        <h2>Monitor complaint risk across public CFPB data</h2>
+        <p>
+          Track public CFPB complaints, alerts, and watchlists in a workspace designed for analysts, reviewers, and compliance teams.
+        </p>
+        <div class="searchbar" aria-label="Search complaints">
+          <div class="searchbar__badge">⌘K</div>
+          <div class="searchbar__text">Search by company, product, or issue</div>
+          <button class="searchbar__go" type="button" aria-label="Search">→</button>
+        </div>
+        <div class="suggestions" aria-label="Suggested actions">
+          <div class="suggestion">Review spike</div>
+          <div class="suggestion">Open watchlist</div>
+          <div class="suggestion">Compare companies</div>
+          <div class="suggestion">Export memo</div>
+        </div>
+      </div>
+
+      <aside class="card hero-side">
+        <div class="side-stack">
+          <div class="mini-label">
+            <span>Live preview</span>
+            <span class="mini-chip"><span class="status-dot"></span>6 results</span>
+          </div>
+          <div class="mini-metric">6</div>
+          <p class="mini-copy">Total complaints loaded into this review window.</p>
+          <div class="hero-card-footer">
+            <div class="pill">Alerts 2</div>
+            <div class="pill">Watchlists 1</div>
+            <div class="pill">Exports 4</div>
+          </div>
+        </div>
+        <div class="side-stack">
+          <div class="mini-label"><span>Featured signal</span><span>Today</span></div>
+          
+            <div class="signal-card" style="margin:0;">
+              <h4>alert</h4>
+              <p class="mini-copy">Credit reporting · 5 complaints</p>
+              <p class="mini-copy" style="margin-top:10px;">Ratio 2.50x</p>
+            </div>
+          
+          
+            <div class="signal-card" style="margin:0;">
+              <h4>TRANSUNION INTERMEDIATE HOLDINGS, INC.</h4>
+              <p class="mini-copy">Credit reporting or other personal consumer reports · Improper use of your report</p>
+              <p class="mini-copy" style="margin-top:10px;">2024-09-04T17:00:00.000Z</p>
+            </div>
+          
+        </div>
+      </aside>
+    </section>
+
+    <section id="overview" class="stats">
+      <article class="card stat">
+        <div class="metric-label">Total complaints</div>
+        <div class="metric">6</div>
+        <div class="metric-note">All complaints in the current review bundle.</div>
+      </article>
+      <article class="card stat">
+        <div class="metric-label">Filtered complaints</div>
+        <div class="metric">6</div>
+        <div class="metric-note">After search, watchlist, or scope filters.</div>
+      </article>
+      <article class="card stat">
+        <div class="metric-label">Alerts</div>
+        <div class="metric">2</div>
+        <div class="metric-note">Signals needing review or escalation.</div>
+      </article>
+      <article class="card stat">
+        <div class="metric-label">Watchlists</div>
+        <div class="metric">1</div>
+        <div class="metric-note">Saved scopes for recurring monitoring.</div>
+      </article>
+    </section>
+
+    <section id="signals" class="section-grid section">
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Signals</div>
+            <h3>Where the volume is</h3>
+            <p class="panel-subtitle">Quickly see which companies, products, and issues dominate the current window.</p>
+          </div>
+          <div class="badge">Executive view</div>
+        </div>
+        <div class="triple-grid">
+          <div class="signal-card">
+            <h4>Top companies</h4>
+            <ul class="counts"><li><strong>CAPITAL ONE FINANCIAL CORPORATION</strong>: 1</li><li><strong>CHASE BANK USA, N.A.</strong>: 1</li><li><strong>EQUIFAX INFORMATION SERVICES LLC</strong>: 1</li><li><strong>EXPERIAN INFORMATION SOLUTIONS INC.</strong>: 1</li></ul>
+          </div>
+          <div class="signal-card">
+            <h4>Top products</h4>
+            <ul class="counts"><li><strong>Credit card</strong>: 2</li><li><strong>Credit reporting</strong>: 2</li><li><strong>Bank account or service</strong>: 1</li><li><strong>Credit reporting or other personal consumer reports</strong>: 1</li></ul>
+          </div>
+          <div class="signal-card">
+            <h4>Top issues</h4>
+            <ul class="counts"><li><strong>Advertising and marketing</strong>: 1</li><li><strong>Billing disputes</strong>: 1</li><li><strong>Improper use of your report</strong>: 1</li><li><strong>Incorrect information on your report</strong>: 1</li></ul>
+          </div>
+        </div>
+      </article>
+
+      <article id="alerts" class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Alerts</div>
+            <h3>Priority signals</h3>
+            <p class="panel-subtitle">A concise list of rules, spikes, or watchlist matches that deserve a human pass.</p>
+          </div>
+          <div class="badge badge--success">2 active</div>
+        </div>
+        <div class="stack">
+          
+            <div class="alert-item">
+              <div class="alert-item__top">
+                <div>
+                  <h4>alert</h4>
+                  <p>Credit reporting · 5 complaints</p>
+                </div>
+                <div class="badge">2.50x</div>
+              </div>
+              <p>Prior window: 2 complaints.</p>
+            </div>
+          
+            <div class="alert-item">
+              <div class="alert-item__top">
+                <div>
+                  <h4>alert</h4>
+                  <p>TRANSUNION INTERMEDIATE HOLDINGS, INC. · 2 complaints</p>
+                </div>
+                <div class="badge">2.00x</div>
+              </div>
+              <p>Prior window: 1 complaints.</p>
+            </div>
+          
+        </div>
+      </article>
+    </section>
+
+    <section class="section-grid section">
+      <article id="watchlists" class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Watchlists</div>
+            <h3>Saved scopes</h3>
+            <p class="panel-subtitle">Keep recurring monitoring scopes for companies, products, or issues that matter to your team.</p>
+          </div>
+        </div>
+        <div class="stack">
+          
+            <div class="watchlist-item">
+              <div class="watchlist-item__top">
+                <div>
+                  <h4>Credit reporting leaders</h4>
+                  <p>3 companies · 2 products · 2 issues</p>
+                </div>
+                <div class="badge badge--success">Alerts on</div>
+              </div>
+              <div class="pill-row">
+                <span class="chip">TRANSUNION INTERMEDIATE HOLDINGS, INC.</span><span class="chip">EQUIFAX INFORMATION SERVICES LLC</span><span class="chip">EXPERIAN INFORMATION SOLUTIONS INC.</span>
+                <span class="chip">Credit reporting</span><span class="chip">Credit reporting or other personal consumer reports</span>
+                <span class="chip">Incorrect information on your report</span><span class="chip">Improper use of your report</span>
+              </div>
+            </div>
+          
+        </div>
+      </article>
+
+      <article id="exports" class="card panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">Exports</div>
+            <h3>Export-ready deliverables</h3>
+            <p class="panel-subtitle">Package the work as text, HTML, JSON, and manifest artifacts for handoff or automation.</p>
+          </div>
+          <div class="badge">4 files</div>
+        </div>
+        <div class="export-grid">
+          <div class="export-item">
+            <div class="name">summary.txt</div>
+            <div class="desc">Readable text report</div>
+          </div>
+          <div class="export-item">
+            <div class="name">summary.html</div>
+            <div class="desc">HTML review surface</div>
+          </div>
+          <div class="export-item">
+            <div class="name">summary.json</div>
+            <div class="desc">Machine-readable payload</div>
+          </div>
+          <div class="export-item">
+            <div class="name">summary.manifest.json</div>
+            <div class="desc">Artifact manifest for downstream workflows</div>
+          </div>
+        </div>
+        <p class="footer-note">Configured exports can be written to disk or served through the review endpoint.</p>
+      </article>
+    </section>
+
+    <section id="complaints" class="card panel section">
+      <div class="section-title-row">
+        <div>
+          <div class="panel-kicker">Recent complaints</div>
+          <h3>Complaint cards for review and escalation</h3>
+          <p>Each complaint is presented with a clear hierarchy, compact tags, and a readable narrative preview.</p>
+        </div>
+        <div class="badge">6 visible</div>
+      </div>
+      <div class="complaint-list">
+    <article class="complaint-card">
+      <div class="complaint-card__header">
+        <div>
+          <div class="complaint-kicker">FL · Web</div>
+          <h3>TRANSUNION INTERMEDIATE HOLDINGS, INC.</h3>
+        </div>
+        <div class="complaint-date">2024-09-04T17:00:00.000Z</div>
+      </div>
+      <div class="complaint-tags">
+        <span>Credit reporting or other personal consumer reports</span>
+        <span>Improper use of your report</span>
+        <span>Reporting company used your report improperly</span>
+      </div>
+      <p class="complaint-narrative">My phone number is ***-***-**** and my email is user@example.com and SSN 123-45-6789.</p>
+      <dl class="complaint-meta">
+        <div><dt>ID</dt><dd>1000001</dd></div>
+        <div><dt>Response</dt><dd>Closed with non-monetary relief</dd></div>
+      </dl>
+    </article>
+  
+
+    <article class="complaint-card">
+      <div class="complaint-card__header">
+        <div>
+          <div class="complaint-kicker">FL · Web</div>
+          <h3>EQUIFAX INFORMATION SERVICES LLC</h3>
+        </div>
+        <div class="complaint-date">2024-09-05T17:00:00.000Z</div>
+      </div>
+      <div class="complaint-tags">
+        <span>Credit reporting</span>
+        <span>Incorrect information on your report</span>
+        <span>Reporting company used your report improperly</span>
+      </div>
+      <p class="complaint-narrative">My phone number is ***-***-**** and my email is user@example.com and SSN 123-45-6789.</p>
+      <dl class="complaint-meta">
+        <div><dt>ID</dt><dd>1000002</dd></div>
+        <div><dt>Response</dt><dd>Closed with non-monetary relief</dd></div>
+      </dl>
+    </article>
+  
+
+    <article class="complaint-card">
+      <div class="complaint-card__header">
+        <div>
+          <div class="complaint-kicker">FL · Web</div>
+          <h3>EXPERIAN INFORMATION SOLUTIONS INC.</h3>
+        </div>
+        <div class="complaint-date">2024-09-06T17:00:00.000Z</div>
+      </div>
+      <div class="complaint-tags">
+        <span>Credit reporting</span>
+        <span>Unable to get your credit report or credit score</span>
+        <span>Reporting company used your report improperly</span>
+      </div>
+      <p class="complaint-narrative">My phone number is ***-***-**** and my email is user@example.com and SSN 123-45-6789.</p>
+      <dl class="complaint-meta">
+        <div><dt>ID</dt><dd>1000003</dd></div>
+        <div><dt>Response</dt><dd>Closed with non-monetary relief</dd></div>
+      </dl>
+    </article>
+  
+
+    <article class="complaint-card">
+      <div class="complaint-card__header">
+        <div>
+          <div class="complaint-kicker">FL · Web</div>
+          <h3>CHASE BANK USA, N.A.</h3>
+        </div>
+        <div class="complaint-date">2024-09-07T17:00:00.000Z</div>
+      </div>
+      <div class="complaint-tags">
+        <span>Credit card</span>
+        <span>Billing disputes</span>
+        <span>Reporting company used your report improperly</span>
+      </div>
+      <p class="complaint-narrative">My phone number is ***-***-**** and my email is user@example.com and SSN 123-45-6789.</p>
+      <dl class="complaint-meta">
+        <div><dt>ID</dt><dd>1000004</dd></div>
+        <div><dt>Response</dt><dd>Closed with non-monetary relief</dd></div>
+      </dl>
+    </article>
+  
+
+    <article class="complaint-card">
+      <div class="complaint-card__header">
+        <div>
+          <div class="complaint-kicker">FL · Web</div>
+          <h3>CAPITAL ONE FINANCIAL CORPORATION</h3>
+        </div>
+        <div class="complaint-date">2024-09-08T17:00:00.000Z</div>
+      </div>
+      <div class="complaint-tags">
+        <span>Credit card</span>
+        <span>Advertising and marketing</span>
+        <span>Reporting company used your report improperly</span>
+      </div>
+      <p class="complaint-narrative">My phone number is ***-***-**** and my email is user@example.com and SSN 123-45-6789.</p>
+      <dl class="complaint-meta">
+        <div><dt>ID</dt><dd>1000005</dd></div>
+        <div><dt>Response</dt><dd>Closed with non-monetary relief</dd></div>
+      </dl>
+    </article>
+  
+
+    <article class="complaint-card">
+      <div class="complaint-card__header">
+        <div>
+          <div class="complaint-kicker">FL · Web</div>
+          <h3>WELLS FARGO &amp; COMPANY</h3>
+        </div>
+        <div class="complaint-date">2024-09-09T17:00:00.000Z</div>
+      </div>
+      <div class="complaint-tags">
+        <span>Bank account or service</span>
+        <span>Problems caused by your funds being low</span>
+        <span>Reporting company used your report improperly</span>
+      </div>
+      <p class="complaint-narrative">My phone number is ***-***-**** and my email is user@example.com and SSN 123-45-6789.</p>
+      <dl class="complaint-meta">
+        <div><dt>ID</dt><dd>1000006</dd></div>
+        <div><dt>Response</dt><dd>Closed with non-monetary relief</dd></div>
+      </dl>
+    </article>
+  </div>
+    </section>
+  </div>
+</body>
+</html>
